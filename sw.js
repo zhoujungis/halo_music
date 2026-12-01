@@ -12,7 +12,9 @@ const SHELL_ASSETS = [
   "/js/particles.js",
   "/js/lyrics.js",
   "/js/player.js",
+  "/js/qrcode.js",
   "/styles.css",
+  "/ui-refresh.css",
   "/i18n.js",
   "/manifest.json",
   "/favicon.svg",
@@ -51,7 +53,7 @@ self.addEventListener("activate", (event) => {
 async function networkFirst(request) {
   const cache = await caches.open(CACHE_NAME);
   try {
-    const response = await fetch(request);
+    const response = await fetch(request, { cache: "no-cache" });
     // 只把主入口存档，避免访问 /en/ 等页面时覆盖掉中文外壳。
     if (response && response.ok && new URL(request.url).pathname === "/") {
       cache.put("/", response.clone()).catch(() => {});
@@ -81,7 +83,7 @@ async function staleWhileRevalidate(request) {
 async function networkFirstAsset(request) {
   const cache = await caches.open(CACHE_NAME);
   try {
-    const response = await fetch(request);
+    const response = await fetch(request, { cache: "no-cache" });
     if (response && response.ok) {
       cache.put(request, response.clone()).catch(() => {});
     }
@@ -117,7 +119,12 @@ self.addEventListener("fetch", (event) => {
     event.respondWith(networkFirst(request));
     return;
   }
-  if (url.searchParams.has("v")) {
+  if (
+    url.searchParams.has("v") ||
+    url.pathname.endsWith(".js") ||
+    url.pathname.endsWith(".css") ||
+    url.pathname.endsWith(".html")
+  ) {
     event.respondWith(networkFirstAsset(request));
     return;
   }

@@ -36,7 +36,7 @@ export function setupParticles(audioLevelProvider) {
       vy: (Math.random() - 0.5) * 0.4,
       r: 1 + Math.random() * 2.5,
       baseR: 1 + Math.random() * 2.5,
-      hue: 120 + Math.random() * 60,
+      hue: 120 + Math.random() * 50,
       a: 0.22 + Math.random() * 0.3
     });
   }
@@ -107,7 +107,7 @@ export function setupParticles(audioLevelProvider) {
           ctx.beginPath();
           ctx.moveTo(a.x, a.y);
           ctx.lineTo(b.x, b.y);
-          ctx.strokeStyle = `rgba(127,166,143,${al})`;
+          ctx.strokeStyle = `rgba(143,227,168,${al})`;
           ctx.stroke();
         }
       }

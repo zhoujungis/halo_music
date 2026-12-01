@@ -1,6 +1,6 @@
 {
   "name": "halo-music",
-  "version": "2.9.11",
+  "version": "3.0.0",
   "private": true,
   "type": "module",
   "description": "HALO Music desktop client",
@@ -47,6 +47,7 @@
       "major.js",
       "js/**/*",
       "styles.css",
+      "ui-refresh.css",
       "admin/**/*",
       "package.json"
     ],

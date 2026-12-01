@@ -45,8 +45,10 @@ export class AudioAnalyser {
     this._currentUrl = url || '';
     this._isRealAnalysisActive = false;
 
-    // 只有自建代理同源流或本地离线流才尝试建立真实 Web Audio 节点，规避第三方 CDN 跨域静音与报错风险
-    if (!this.isSameOriginOrBlob(url)) {
+    // 只有本地离线 Blob/Data 流才直接尝试真实 Web Audio 节点；/api/music 会 302 到无 CORS 头的第三方 CDN，
+    // 用 crossOrigin="anonymous" 挂载 shadowAudio 只会重复下载并报 CORS 错误。
+    const str = String(url || '').trim();
+    if (!this.isSameOriginOrBlob(url) || str.includes('/api/music')) {
       this._teardownShadow();
       return;
     }

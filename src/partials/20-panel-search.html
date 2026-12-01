@@ -1,6 +1,12 @@
       <!-- 左：搜索 -->
       <section class="panel search-panel ripple-target">
         <div class="search-panel-content">
+          <div class="search-hero">
+            <span class="search-eyebrow">发现</span>
+            <h2 class="search-hero-title"><span class="search-title-desktop">找到此刻想听的声音</span><span class="search-title-mobile">搜索</span></h2>
+            <p class="search-hero-sub">全网音乐搜索，一次输入，<b>畅听好歌</b>。</p>
+          </div>
+
           <div class="search-row ripple-target">
             <span class="search-prefix" aria-hidden="true"><svg viewBox="0 0 24 24" focusable="false"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.6-3.6"/></svg></span>
             <input id="search-input" class="input" type="text"
@@ -9,7 +15,7 @@
           </div>
 
           <div class="search-stats">
-            <span id="search-status" data-i18n="searchStatusIdle">基于推荐算法，猜你想搜“周杰伦”</span>
+            <span id="search-status" data-i18n="searchStatusIdle">搜索即可播放 · 登录后可收藏与同步歌单</span>
             <button id="search-select-toggle" class="search-select-toggle ripple-target" type="button" aria-pressed="false">选择</button>
             <div id="search-batch-toolbar" class="search-batch-toolbar">
               <div class="search-batch-actions">
@@ -17,9 +23,9 @@
                   <input id="search-batch-select-all" class="search-batch-select-all" type="checkbox" data-i18n-title="searchBatchSelectAll" title="全选" aria-label="全选" />
                   <span data-i18n="searchBatchSelectAll">全选</span>
                 </label>
-                <button id="search-batch-queue" class="btn btn-secondary btn-icon ripple-target" type="button" data-i18n-title="queueAdd" title="加入播放列表" aria-label="加入播放列表">☷</button>
-                <button id="search-batch-favorite" class="btn btn-secondary btn-icon ripple-target" type="button" data-i18n-title="searchBatchFavorite" title="加入收藏" aria-label="加入收藏">♥</button>
-                <button id="search-batch-playlist" class="btn btn-secondary btn-icon ripple-target" type="button" data-i18n-title="searchBatchPlaylist" title="加入歌单" aria-label="加入歌单">＋</button>
+                <button id="search-batch-queue" class="btn btn-secondary btn-icon ripple-target" type="button" data-i18n-title="queueAdd" title="加入播放列表" aria-label="加入播放列表"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h13M4 12h13M4 17h8"/><circle cx="18.5" cy="16.5" r="2.6"/><path d="M18.5 15.2v2.6M17.2 16.5h2.6"/></svg></button>
+                <button id="search-batch-favorite" class="btn btn-secondary btn-icon ripple-target" type="button" data-i18n-title="searchBatchFavorite" title="加入收藏" aria-label="加入收藏"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20s-7-4.4-7-9a4 4 0 0 1 7-2.6A4 4 0 0 1 19 11c0 4.6-7 9-7 9Z"/></svg></button>
+                <button id="search-batch-playlist" class="btn btn-secondary btn-icon ripple-target" type="button" data-i18n-title="searchBatchPlaylist" title="加入歌单" aria-label="加入歌单"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="8.5"/><path d="M12 8.5v7M8.5 12h7"/></svg></button>
               </div>
             </div>
           </div>
@@ -27,4 +33,5 @@
           <div id="search-mini-list" class="search-results-mini"></div>
         </div>
       </section>
+
 

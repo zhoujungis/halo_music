@@ -9,28 +9,37 @@
         </div>
         <div class="title-text">
           <h1 data-i18n="appTitle">Halo音乐</h1>
+          <span class="brand-sub">PERSONAL MUSIC</span>
         </div>
       </div>
       <div class="header-controls">
         <nav class="desktop-nav" aria-label="主导航">
-          <button type="button" data-desktop-view="search">发现</button>
-          <button type="button" data-desktop-view="toplist">榜单</button>
-          <button type="button" data-desktop-view="lyrics" aria-current="page">正在播放</button>
-          <button type="button" data-desktop-view="queue">播放队列</button>
-          <button type="button" data-desktop-view="me">我的音乐</button>
+          <button type="button" data-desktop-view="search" aria-current="page"><svg class="nav-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="8.5"/><path d="m15.6 8.4-2.1 5.1-5.1 2.1 2.1-5.1 5.1-2.1Z"/></svg>发现</button>
+          <button type="button" data-desktop-view="toplist"><svg class="nav-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M5 20v-8M12 20V5M19 20v-5"/></svg>榜单</button>
+          <button type="button" data-desktop-view="lyrics"><svg class="nav-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M9 18V6.5l9-2v11.2"/><ellipse cx="6.8" cy="18" rx="2.6" ry="2.1"/><ellipse cx="15.8" cy="15.7" rx="2.6" ry="2.1"/></svg>歌词</button>
+          <button type="button" data-desktop-view="queue"><svg class="nav-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M4 7h16M4 12h16M4 17h10"/></svg>队列</button>
+          <button type="button" data-desktop-view="me"><svg class="nav-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><circle cx="12" cy="8" r="3.2"/><path d="M5.5 20c0-3.2 2.9-5.5 6.5-5.5s6.5 2.3 6.5 5.5"/></svg>我的</button>
         </nav>
+        <div class="nav-links">
+        </div>
+      </div>
+      <div class="sidebar-bottom">
         <button id="account-nav-button" class="account-nav-button ripple-target" type="button" aria-label="登录账号">
           <span id="account-nav-avatar" class="account-nav-avatar" aria-hidden="true">
             <svg viewBox="0 0 24 24" focusable="false"><path d="M12 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8Zm0 2c-4 0-7 2-7 4.5V21h14v-2.5c0-2.5-3-4.5-7-4.5Z" fill="currentColor"/></svg>
           </span>
-          <span id="account-nav-label" class="account-nav-label">登录</span>
+          <span class="account-nav-copy">
+            <span id="account-nav-label" class="account-nav-label">登录</span>
+            <small class="account-nav-sub">同步收藏与歌单</small>
+          </span>
+          <span class="account-nav-chevron" aria-hidden="true">›</span>
         </button>
-        <button id="client-download-nav-button" class="client-download-nav-button ripple-target" type="button" aria-label="下载客户端" title="下载客户端"><span aria-hidden="true"><svg viewBox="0 0 24 24" focusable="false"><path d="M12 3v10"/><path d="m7 9 5 5 5-5"/><path d="M5 18v2h14v-2"/></svg></span><b>下载客户端</b></button>
-        <div class="nav-links">
+        <div class="sidebar-utility-bar">
+          <button id="theme-toggle" class="theme-toggle-btn theme-toggle ripple-target" type="button" title="切换亮色/暗色" aria-label="切换亮色/暗色"><span id="theme-icon"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M20 14.5A8.5 8.5 0 0 1 9.5 4 8.5 8.5 0 1 0 20 14.5Z"/></svg></span></button>
+          <button id="lang-toggle" class="lang-toggle-btn ripple-target" type="button" data-lang-toggle title="切换语言">EN</button>
+          <button id="client-download-nav-button" class="client-download-nav-button ripple-target" type="button" aria-label="下载客户端" title="下载客户端"><svg viewBox="0 0 24 24" class="ico" focusable="false"><path d="M12 3v10"/><path d="m7 9 5 5 5-5"/><path d="M5 18v2h14v-2"/></svg></button>
         </div>
-        <button id="lang-toggle" class="lang-toggle-btn ripple-target" type="button" data-lang-toggle>EN</button>
-        <button id="pip-lyrics-btn" class="pip-nav-button ripple-target" type="button" title="悬浮歌词" aria-label="悬浮歌词" hidden><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><rect x="3" y="5" width="13" height="9" rx="2"/><path d="M8 18h13V9"/></svg></button>
-        <button id="theme-toggle" class="theme-toggle-btn theme-toggle ripple-target" type="button" title="切换亮色/暗色" aria-label="切换亮色/暗色"><span id="theme-icon"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M20 14.5A8.5 8.5 0 0 1 9.5 4 8.5 8.5 0 1 0 20 14.5Z"/></svg></span></button>
+        <div class="sidebar-footer"><span>HALO MUSIC</span><span>v{{APP_VERSION}}</span></div>
       </div>
     </header>
 

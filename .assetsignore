@@ -4,6 +4,10 @@
 .agents/
 .commandcode/
 .workbuddy-ai/
+.wrangler/
+.wrangler-config/
+node_modules/
+test-results/
 tools/
 *.ps1
 *.test.js

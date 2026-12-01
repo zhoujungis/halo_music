@@ -3,7 +3,7 @@
  * LRC 解析、歌词动态滚动高亮、移动端歌词窗口、Document PiP 悬浮窗与 Electron 原生置顶歌词同步
  */
 
-export const MOBILE_LYRIC_WINDOW = 3;
+export const MOBILE_LYRIC_WINDOW = 2;
 
 /**
  * 解析 LRC 歌词文本为时间戳数组 [{ time: seconds, text: string }]
@@ -73,6 +73,23 @@ export function seekToLyric(index, { state, dom, onSeek }) {
 }
 
 /**
+ * 把高亮歌词行平滑滚动到歌词容器的视觉舒适区
+ */
+export function scrollLyricLineIntoView(box, act, { isMobile = false, behavior = 'smooth' } = {}) {
+  if (!box || !act) return;
+  const boxRect = box.getBoundingClientRect();
+  const actRect = act.getBoundingClientRect();
+  if (!boxRect.height) return;
+  const ratio = isMobile ? 0.30 : 0.45;
+  const targetTop = Math.max(0, box.scrollTop + (actRect.top - boxRect.top) - boxRect.height * ratio);
+  try {
+    box.scrollTo({ top: targetTop, behavior });
+  } catch {
+    box.scrollTop = targetTop;
+  }
+}
+
+/**
  * 根据播放时间刷新歌词高亮和滚动位置
  */
 export function updateLyricsHighlight(time, { state, dom, onSyncPip, onSyncNative }) {
@@ -98,10 +115,10 @@ export function updateLyricsHighlight(time, { state, dom, onSyncPip, onSyncNativ
   const act = wrap.querySelector(`.lyrics-line[data-index="${idx}"]`);
   if (act) {
     act.classList.add('active');
-    const box = dom.lyricsContainer;
-    if (box && !(window.matchMedia('(max-width: 760px)').matches && document.body.dataset.mobileView === 'lyrics')) {
-      box.scrollTo({ top: act.offsetTop - box.clientHeight * 0.45, behavior: 'smooth' });
-    }
+    const isMobile = typeof window !== 'undefined'
+      && window.matchMedia('(max-width: 760px)').matches
+      && document.body.dataset.mobileView === 'lyrics';
+    scrollLyricLineIntoView(dom.lyricsContainer, act, { isMobile });
   }
 }
 

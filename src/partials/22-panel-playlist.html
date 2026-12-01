@@ -1,8 +1,8 @@
       <!-- 右：播放列表 -->
       <section class="panel playlist-panel ripple-target">
         <div class="panel-header">
-          <button id="mobile-playlist-back" class="mobile-playlist-back" type="button" title="返回歌单" aria-label="返回歌单">←</button>
-          <button id="mobile-playlist-delete" class="mobile-playlist-delete" type="button" title="删除歌单" aria-label="删除歌单">×</button>
+          <button id="mobile-playlist-back" class="mobile-playlist-back" type="button" title="返回歌单" aria-label="返回歌单"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M19 12H5"/><path d="m12 5-7 7 7 7"/></svg></button>
+          <button id="mobile-playlist-delete" class="mobile-playlist-delete" type="button" title="删除歌单" aria-label="删除歌单"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M6.5 6.5l11 11M17.5 6.5l-11 11"/></svg></button>
           <div class="playlist-tabs ripple-target">
             <div class="playlist-tab active" data-tab="results" data-i18n="tabResults">正在播放</div>
             <div class="playlist-tab" data-tab="sleep">睡眠</div>
@@ -18,13 +18,13 @@
             <div class="playlist-top-row">
               <div class="playmode-row">
                 <button class="playmode-btn active ripple-target" data-mode="list" title="顺序播放" aria-label="顺序播放">
-                  <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M17 2l4 4-4 4M3 11V9a3 3 0 0 1 3-3h15M7 22l-4-4 4-4M21 13v2a3 3 0 0 1-3 3H3"/></svg>
+                  <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M17 3.8 19.8 6.5 17 9.2"/><path d="M4.2 11.2v-1A3.7 3.7 0 0 1 7.9 6.5h11.9"/><path d="M7 20.2 4.2 17.5 7 14.8"/><path d="M19.8 12.8v1a3.7 3.7 0 0 1-3.7 3.7H4.2"/></svg>
                 </button>
                 <button class="playmode-btn ripple-target" data-mode="single" title="单曲循环" aria-label="单曲循环">
-                  <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M17 2l4 4-4 4M3 11V9a3 3 0 0 1 3-3h15M7 22l-4-4 4-4M21 13v2a3 3 0 0 1-3 3H3"/><path d="M11 10h2v5"/></svg>
+                  <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M17 3.8 19.8 6.5 17 9.2"/><path d="M4.2 11.2v-1A3.7 3.7 0 0 1 7.9 6.5h11.9"/><path d="M7 20.2 4.2 17.5 7 14.8"/><path d="M19.8 12.8v1a3.7 3.7 0 0 1-3.7 3.7H4.2"/><path d="M11 10.6 12.3 9.5v5"/></svg>
                 </button>
                 <button class="playmode-btn ripple-target" data-mode="shuffle" title="随机播放" aria-label="随机播放">
-                  <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M16 3h5v5M4 20 21 3M21 16v5h-5M15 15l6 6M4 4l5 5"/></svg>
+                  <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3.5 7.5h2.5c2.4 0 3.6 1.5 6 4.5s3.6 4.5 6 4.5h2.5"/><path d="M3.5 16.5h2.5c2.4 0 3.6-1.5 6-4.5s3.6-4.5 6-4.5h2.5"/><path d="m18 5 2.5 2.5L18 10"/><path d="m18 14 2.5 2.5L18 19"/></svg>
                 </button>
                 <button id="clear-playlist-btn" class="btn btn-ghost clear-playlist-btn ripple-target" type="button" data-i18n="queueClear" data-i18n-title="queueClear" title="清空播放列表" aria-label="清空播放列表">清空</button>
               </div>
@@ -44,11 +44,16 @@
           <div id="playlist-list" class="playlist-list"></div>
 
           <div id="playlist-sleep-view" class="playlist-tab-view sleep-view" hidden>
+            <div class="sleep-page-head">
+              <span class="sleep-eyebrow">BEDTIME</span>
+              <h2 class="sleep-page-title">睡眠定时</h2>
+              <p class="sleep-page-sub">让音乐在合适的时间安静下来。</p>
+            </div>
             <div class="sleep-card">
               <div id="sleep-timer-status-wrap" class="sleep-hero">
-                <span class="sleep-icon" aria-hidden="true">☾</span>
+                <span class="sleep-icon" aria-hidden="true"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg></span>
                 <div class="sleep-copy">
-                  <span class="sleep-heading">睡眠定时</span>
+                  <span class="sleep-heading">定时状态</span>
                   <span id="sleep-timer-status" class="sleep-countdown">未开启</span>
                   <span id="sleep-timer-end" class="sleep-end" hidden></span>
                 </div>
@@ -61,7 +66,7 @@
                   <button class="sleep-timer-option" data-minutes="30" type="button"><b>30</b><span>分钟</span></button>
                   <button class="sleep-timer-option" data-minutes="45" type="button"><b>45</b><span>分钟</span></button>
                   <button class="sleep-timer-option" data-minutes="60" type="button"><b>60</b><span>分钟</span></button>
-                  <button class="sleep-timer-option" data-custom type="button"><b>＋</b><span>自定义</span></button>
+                  <button class="sleep-timer-option" data-custom type="button"><b><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" style="width:18px;height:18px"><path d="M12 5v14M5 12h14"/></svg></b><span>自定义</span></button>
                   <button class="sleep-timer-option sleep-track-option" data-mode="track" type="button">播完当前这首</button>
                 </div>
                 <p class="sleep-tip">最后 5 秒音量渐弱，安静停止</p>
@@ -75,8 +80,12 @@
 
           <div id="playlist-offline-view" class="playlist-tab-view offline-view" hidden>
             <div class="offline-view-head">
-              <p id="offline-summary" class="offline-summary">已下载 0 首</p>
-              <button id="offline-import-btn" class="btn btn-secondary ripple-target" type="button">导入本地歌曲</button>
+              <div class="offline-view-copy">
+                <span class="library-eyebrow">OFFLINE LIBRARY</span>
+                <h2 class="library-heading">离线曲库</h2>
+                <p id="offline-summary" class="offline-summary">已下载 0 首</p>
+              </div>
+              <button id="offline-import-btn" class="btn ripple-target" type="button">导入本地歌曲</button>
               <input id="offline-import-input" type="file" accept="audio/*" multiple style="display:none;" />
             </div>
             <div id="offline-list" class="offline-list"></div>
@@ -93,8 +102,12 @@
             </header>
             <section class="listening-summary insights-panel" aria-live="polite">
               <div class="insights-head">
-                <h3 class="account-section-title">听歌分析</h3>
-                <button id="insights-share-card" class="btn btn-ghost insights-share-btn" type="button">生成分享卡</button>
+                <div class="insights-head-copy">
+                  <span class="insights-eyebrow">LISTENING REPORT</span>
+                  <h3 class="account-section-title">听歌报告</h3>
+                  <p class="insights-sub">最近 30 天的聆听轨迹</p>
+                </div>
+                <button id="insights-share-card" class="btn insights-share-btn" type="button"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 15V4"/><path d="m8.2 7.8 3.8-3.8 3.8 3.8"/><path d="M5 14v4.5A1.5 1.5 0 0 0 6.5 20h11a1.5 1.5 0 0 0 1.5-1.5V14"/></svg><span>生成分享卡</span></button>
               </div>
               <div id="listening-summary-content" class="listening-summary-content">正在加载…</div>
             </section>
