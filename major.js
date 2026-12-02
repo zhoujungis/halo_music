@@ -1,4 +1,4 @@
-import { PlayerState, PlayerEvent, PlayerStateMachine } from "./js/fsm.js?v=3.0.0";
+import { PlayerState, PlayerEvent, PlayerStateMachine } from "./js/fsm.js?v=3.0.1";
 import {
   openOfflineDb,
   idbRequest,
@@ -24,11 +24,11 @@ import {
   LIBRARY_STORAGE_KEY,
   PLAY_QUEUE_STORAGE_KEY,
   THEME_STORAGE_KEY
-} from "./js/storage.js?v=3.0.0";
-import { setupParticles, setupRipple } from "./js/particles.js?v=3.0.0";
-import { parseLRC, updateMobileLyricWindow, scrollLyricLineIntoView } from "./js/lyrics.js?v=3.0.0";
-import { AudioAnalyser, SleepTimer } from "./js/player.js?v=3.0.0";
-import { encodeQrMatrix } from "./js/qrcode.js?v=3.0.0";
+} from "./js/storage.js?v=3.0.1";
+import { setupParticles, setupRipple } from "./js/particles.js?v=3.0.1";
+import { parseLRC, updateMobileLyricWindow, scrollLyricLineIntoView } from "./js/lyrics.js?v=3.0.1";
+import { AudioAnalyser, SleepTimer } from "./js/player.js?v=3.0.1";
+import { encodeQrMatrix } from "./js/qrcode.js?v=3.0.1";
 (function(){
     const APP_VERSION = document.querySelector('meta[name="app-version"]')?.content || '0.0.0';
     const ANDROID_UPDATE_STORAGE_KEY = 'halo-music-android-update-dismissed';
@@ -1779,12 +1779,12 @@ import { encodeQrMatrix } from "./js/qrcode.js?v=3.0.0";
       if(!track)return '';
       // 桌面端先匹配下载目录里的同名文件，不能直接用在线地址抢跑。
       if(window.haloDesktop?.findLocalTrack)return track.localAudio||'';
-      if(track.audioUrl)return track.audioUrl;
       if(track.localAudio){
         track.audioUrl=track.localAudio;
         track.audioCandidates=[track.localAudio];
         return track.audioUrl;
       }
+      if(track.audioUrl)return track.audioUrl;
       if(track.source==='netease'&&track.songid){
         track.audioUrl=`/api/music?action=netease_audio&id=${encodeURIComponent(track.songid)}`;
         if(!track.lrcUrl)track.lrcUrl=`/api/music?action=netease_lyric&id=${encodeURIComponent(track.songid)}`;
@@ -1919,6 +1919,8 @@ import { encodeQrMatrix } from "./js/qrcode.js?v=3.0.0";
     const promptedLostUids=new Set();
     const downloadingUids=new Set();
     let offlineDbPromise=null;
+    let offlineIndexLoaded=false;
+    let offlineIndexPromise=null;
 
     function openOfflineDb(){
       if(offlineDbPromise)return offlineDbPromise;
@@ -2010,22 +2012,26 @@ import { encodeQrMatrix } from "./js/qrcode.js?v=3.0.0";
       return Boolean(uid)&&offlineUids.has(String(uid));
     }
 
-    async function loadOfflineIndex(){
-      try{
-        const db=await openOfflineDb();
-        const keys=await idbRequest(db.transaction(OFFLINE_STORE,'readonly').objectStore(OFFLINE_STORE).getAllKeys());
-        offlineUids.clear();
-        (keys||[]).forEach(key=>offlineUids.add(String(key)));
-      }catch(error){
-        console.warn('offline index unavailable',error);
-      }
-      // 镜像里有、IndexedDB 里没有 = 缓存被系统或用户清掉了。
-      lostOfflineIndex.clear();
-      readOfflineLibraryMirror().forEach(item=>{
-        const key=String(item.uid);
-        if(!offlineUids.has(key))lostOfflineIndex.set(key,item);
-      });
-      return offlineUids;
+    function loadOfflineIndex(){
+      offlineIndexPromise=(async()=>{
+        try{
+          const db=await openOfflineDb();
+          const keys=await idbRequest(db.transaction(OFFLINE_STORE,'readonly').objectStore(OFFLINE_STORE).getAllKeys());
+          offlineUids.clear();
+          (keys||[]).forEach(key=>offlineUids.add(String(key)));
+        }catch(error){
+          console.warn('offline index unavailable',error);
+        }
+        // 镜像里有、IndexedDB 里没有 = 缓存被系统或用户清掉了。
+        lostOfflineIndex.clear();
+        readOfflineLibraryMirror().forEach(item=>{
+          const key=String(item.uid);
+          if(!offlineUids.has(key))lostOfflineIndex.set(key,item);
+        });
+        offlineIndexLoaded=true;
+        return offlineUids;
+      })();
+      return offlineIndexPromise;
     }
 
     async function putOfflineTrack(track,blob,extra={}){
@@ -3659,11 +3665,43 @@ html[data-pip-size="l"] .pip-current { font-size: 26px; }
         updateDesktopPlaybackVisual();
       }
 
-      // 优先同步取本地缓存/预取/推算地址，保证自动切歌时在 ended 同一轮同步任务里调用 play()，
-      // 避免 await 让出微任务导致移动端/后台丢失播放激活而变成已暂停。
-      const offlineUid=offlineUidFor(track);
+      const mustStartSynchronously=continuous&&(isIOSDevice()||isAndroidWebView());
+
+      // 若页面刚启动、离线索引仍在加载，非移动端后台自动切歌时先等索引就绪，
+      // 避免刚打开页面就点播已下载歌曲时误判为未下载而走线上流。
+      if(!mustStartSynchronously&&!offlineIndexLoaded&&offlineIndexPromise){
+        await offlineIndexPromise.catch(()=>{});
+        if(requestToken!==playbackRequestToken)return;
+      }
+
+      // 优先使用本地离线缓存 / 桌面端下载目录文件：
+      // 只有移动端自动切歌需要保持在 ended 同一轮同步任务里调用 play()，
+      // 其余场景（手动点播、桌面端等）必须先从 IndexedDB / 本地目录取缓存，不能用在线地址抢跑。
+      let offlineUid=offlineUidFor(track);
       let offlineUrl=offlineUid?(offlineUrlCache.get(offlineUid)||''):'';
       if(offlineUrl&&offlineUid)applyOfflineMetadata(track,offlineUid);
+
+      if(!offlineUrl&&!track.localAudio&&!mustStartSynchronously){
+        if(offlineUid){
+          offlineUrl=await ensureOfflineUrl(track);
+          if(requestToken!==playbackRequestToken)return;
+          if(!offlineUrl){
+            dropOfflineTrack(offlineUid);
+            handleOfflineCacheLost(track);
+            offlineUid='';
+          }
+        }
+        // 桌面端：下载目录里已有同名文件就直接读文件播放，不再走在线音源。
+        if(!offlineUrl&&window.haloDesktop?.findLocalTrack){
+          await resolveLocalAudio(track);
+          if(requestToken!==playbackRequestToken)return;
+        }
+      }
+
+      if(!offlineUrl&&!track.localAudio&&!offlineUid&&lostOfflineIndex.has(String(track.uid))){
+        handleOfflineCacheLost(track);
+      }
+
       if(!offlineUrl&&!track.localAudio)primeTrackAudioUrl(track);
 
       // 已预取好的下一首 blob 优先：后台切歌不能现拉网络流，否则 iOS 会在
@@ -3676,22 +3714,31 @@ html[data-pip-size="l"] .pip-current { font-size: 26px; }
 
       const immediateUrl=offlineUrl||track.localAudio||readyPreload||track.audioUrl||'';
       if(!immediateUrl){
-        if(!offlineUrl&&offlineUid)offlineUrl=await ensureOfflineUrl(track);
+        if(!offlineUrl&&offlineUid){
+          offlineUrl=await ensureOfflineUrl(track);
+          if(requestToken!==playbackRequestToken)return;
+          if(!offlineUrl){
+            dropOfflineTrack(offlineUid);
+            handleOfflineCacheLost(track);
+            offlineUid='';
+          }
+        }
         // 桌面端：下载目录里已有同名文件就直接读文件播放，不再走在线音源。
-        if(!offlineUrl&&window.haloDesktop?.findLocalTrack)await resolveLocalAudio(track);
-        if(requestToken!==playbackRequestToken)return;
-        if(offlineUid)applyOfflineMetadata(track,offlineUid);
+        if(!offlineUrl&&!track.localAudio&&window.haloDesktop?.findLocalTrack){
+          await resolveLocalAudio(track);
+          if(requestToken!==playbackRequestToken)return;
+        }
+        if(offlineUid&&offlineUrl)applyOfflineMetadata(track,offlineUid);
         if(!offlineUrl&&!track.localAudio)primeTrackAudioUrl(track);
       }else if(!offlineUrl&&!track.localAudio&&offlineUid){
-        // 不阻塞同步起播：后台校验离线副本是否仍存在即可。
+        // 仅移动端自动切歌且 offlineUrlCache 尚未命中时会走到这里：
+        // 不阻塞同步起播，后台校验离线副本是否仍存在即可。
         readOfflineTrack(offlineUid).then(record=>{
           if(!record?.blob){
             dropOfflineTrack(offlineUid);
             handleOfflineCacheLost(track);
           }
         }).catch(error=>console.warn('offline record check failed',error));
-      }else if(!offlineUrl&&!track.localAudio&&lostOfflineIndex.has(String(track.uid))){
-        handleOfflineCacheLost(track);
       }
 
       state.currentTrack=track;
@@ -3726,6 +3773,10 @@ html[data-pip-size="l"] .pip-current { font-size: 26px; }
       }
 
       try{
+        const usingLocalSource=Boolean(offlineUrl||track.localAudio);
+        const needsMetadata=usingLocalSource
+          ? (track.source!=='local'&&navigator.onLine&&(!track.lrc||(!track.offlineCover&&!track.cover)))
+          : !options.detailsReady;
         if(!playbackUrl){
           // 没有音源地址时只能等详情解析，这是唯一无法同步起播的情况。
           await ensureTrackDetails(track);
@@ -3733,7 +3784,7 @@ html[data-pip-size="l"] .pip-current { font-size: 26px; }
           applyUI();
           state.lyricLines = track.lrc ? parseLRC(track.lrc) : [];
           renderLyrics();
-        }else if(!options.detailsReady){
+        }else if(needsMetadata){
           // 已经起播：歌词/封面在后台补，别让详情请求挡在切歌路径上。
           ensureTrackDetails(track).then(()=>{
             if(requestToken!==playbackRequestToken)return;
@@ -3943,23 +3994,34 @@ html[data-pip-size="l"] .pip-current { font-size: 26px; }
       const token=++nextTrackPrepareToken;
       const prepared={fromUid:currentUid,target,ready:false,promise:null};
       preparedNextTrack=prepared;
-      // 已下载的歌提前把本地副本地址准备好，自动切歌时就不必等网络。
+      // 已下载的歌提前把本地副本地址准备好，自动切歌时就不必等网络，也不再走在线预取。
       const offlineUid=offlineUidFor(target.track);
       if(offlineUid){
+        stopPreloadedAudio();
         if(offlineUrlCache.get(offlineUid)){
+          applyOfflineMetadata(target.track,offlineUid);
           prepared.ready=true;
         }else{
-          ensureOfflineUrl(target.track).then(url=>{
+          prepared.promise=ensureOfflineUrl(target.track).then(url=>{
             if(token!==nextTrackPrepareToken||preparedNextTrack!==prepared)return;
-            if(url)prepared.ready=true;
+            if(url){
+              prepared.ready=true;
+              return;
+            }
+            dropOfflineTrack(offlineUid);
+            if(primeTrackAudioUrl(target.track)){
+              prepared.ready=true;
+              preloadAudio(target.track);
+            }
           }).catch(()=>{});
         }
+        return;
       }
       // 先用已有字段把音源地址定下来（纯本地计算），这样当前歌播完时
       // ended 事件里可以同步起播；歌词/封面随后再补。
       if(primeTrackAudioUrl(target.track)){
         prepared.ready=true;
-        if(!offlineUid)preloadAudio(target.track);
+        preloadAudio(target.track);
       }
       prepared.promise=ensureTrackDetails(target.track,{silent:true})
         .catch(error=>console.warn('prepare next track failed',error))

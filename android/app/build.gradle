@@ -2,7 +2,7 @@ plugins {
   id 'com.android.application'
 }
 
-def haloVersionName = project.findProperty('haloVersionName') ?: '2.0.0'
+def haloVersionName = project.findProperty('haloVersionName') ?: '3.0.1'
 def haloVersionCode = (project.findProperty('haloVersionCode') ?: '20000').toInteger()
 
 android {
